@@ -1,0 +1,124 @@
+{
+  "cogosVersion": "0.3.0",
+  "budgets": {
+    "agentsMdMaxLines": 85,
+    "agentsMdMaxBytes": 3584,
+    "ruleMaxLines": 60,
+    "ruleMaxBytes": 3072,
+    "skillMdMaxLines": 180,
+    "skillDescSoftBytes": 260,
+    "alwaysOnSoftBytes": 16384,
+    "indexMdSoftBytes": 12288,
+    "docSoftBytes": 16384,
+    "severity": "warn"
+  },
+  "authoring": {
+    "enabled": true,
+    "severity": "warn",
+    "maxCoreCjkPct": 5,
+    "maxSkillCjkPct": 10,
+    "maxLineChars": 360
+  },
+  "owner": {
+    "name": "owner",
+    "terms": []
+  },
+  "domains": [],
+  "domainLabels": {},
+  "externalIdPatterns": [],
+  "packs": {
+    "medicalSafety": {
+      "enabled": false,
+      "domains": ["medicine-health"]
+    },
+    "repoRadar": {
+      "enabled": false,
+      "repoName": "",
+      "repoPath": "",
+      "proposalsDir": "radar"
+    }
+  },
+  "tooling": {
+    "markitdown": { "enabled": "auto" },
+    "ytDlp": { "enabled": "auto" },
+    "qmd": { "enabled": "auto", "collection": "cogos-knowledge" },
+    "rg": { "enabled": "auto" },
+    "sqlite3": { "enabled": "auto", "dbPath": ".harness/cogos-fts.db" },
+    "agentBrowser": { "enabled": "auto" },
+    "graphify": { "enabled": "auto", "outDir": "graphify-out" }
+  },
+  "reconcile": {
+    "enabled": true
+  },
+  "fsrs": {
+    "desiredRetention": 0.9,
+    "maxIntervalDays": 365,
+    "dailyCap": 5,
+    "weights": [
+      0.40255,
+      1.18385,
+      3.173,
+      15.69105,
+      7.1949,
+      0.5345,
+      1.4604,
+      0.0046,
+      1.54575,
+      0.1192,
+      1.01925,
+      1.9395,
+      0.11,
+      0.29605,
+      2.2698,
+      0.2315,
+      2.9898,
+      0.51655,
+      0.6621
+    ]
+  },
+  "garden": {
+    "inboxStaleDays": 14,
+    "sessionLogMaxLines": 220
+  },
+  "protectedPaths": [
+    "meta/constitution/**",
+    "meta/profile/**",
+    "tools/cog/**",
+    "tools/githooks/**",
+    "cogos/**"
+  ],
+  "generatedGlobs": [
+    "CLAUDE.md",
+    "INDEX.md",
+    ".agents/hooks.json",
+    ".claude/**",
+    ".codex/**",
+    ".cursor/**",
+    ".trae/**",
+    "state/index.json",
+    "state/graph.json",
+    "state/dashboard.md"
+  ],
+  "syncIgnoreGlobs": [
+    ".git/**",
+    "node_modules/**",
+    ".harness/**",
+    "graphify-out/**"
+  ],
+  "rulesIndexExclude": [
+    "canary*"
+  ],
+  "hooks": {
+    "session-start": { "enabled": true, "guard": "session-start.mjs" },
+    "pre-edit": { "enabled": true, "guard": "protect-files.mjs" },
+    "post-edit": { "enabled": true, "guard": "post-edit.mjs" },
+    "stop-gate": { "enabled": true, "guard": "stop-gate.mjs" }
+  },
+  "targets": {
+    "antigravity": { "enabled": true, "hooks": true },
+    "claude": { "enabled": true, "hooks": true, "skillsMode": "auto" },
+    "codex": { "enabled": true, "hooks": true },
+    "cursor": { "enabled": true, "hooks": true },
+    "trae": { "enabled": true, "hooks": false }
+  }
+}

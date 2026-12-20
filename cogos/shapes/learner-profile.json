@@ -1,0 +1,12 @@
+{
+  "doc": "learner-profile",
+  "version": "0.2.0",
+  "path": "meta/profile/learner-profile.md",
+  "gate": "owner",
+  "frontMatter": ["id", "layer", "status", "owner", "read_when"],
+  "headings": [
+    { "level": 2, "text": "身份", "aliases": ["Identity", "背景与锚点"] },
+    { "level": 2, "text": "认知特征", "aliases": ["Cognitive Profile", "偏好"] },
+    { "level": 2, "text": "关注领域", "aliases": ["Domains", "Domain Matrix"] }
+  ]
+}

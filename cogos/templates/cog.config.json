@@ -1,0 +1,18 @@
+{
+  "project": {
+    "name": "{{VAULT_NAME}}",
+    "profilePath": "meta/profile/learner-profile.md"
+  },
+  "owner": {
+    "name": "{{OWNER_NAME}}",
+    "terms": ["{{OWNER_NAME}}"]
+  },
+  "domains": {{DOMAINS_JSON}},
+  "domainLabels": {{DOMAIN_LABELS_JSON}},
+  "packs": {
+    "medicalSafety": { "enabled": false, "domains": ["medicine-health"] },
+    "repoRadar": { "enabled": false, "repoName": "", "repoPath": "", "proposalsDir": "radar" }
+  },
+  "protectedPaths": { "extend": [] },
+  "generatedGlobs": { "extend": [] }
+}

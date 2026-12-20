@@ -1,0 +1,26 @@
+{
+  "name": "cogos-vault",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "sync": "node tools/cog/sync.mjs",
+    "sync:check": "node tools/cog/sync.mjs --check",
+    "index": "node tools/cog/index.mjs",
+    "index:check": "node tools/cog/index.mjs --check",
+    "doctor": "node tools/cog/doctor.mjs",
+    "doctor:budget": "node tools/cog/doctor.mjs --budget",
+    "fsrs": "node tools/cog/fsrs.mjs",
+    "query": "node tools/cog/query.mjs",
+    "profile": "node tools/cog/profile.mjs",
+    "ingest-tool": "node tools/cog/ingest-tool.mjs",
+    "garden": "node tools/cog/garden.mjs --report",
+    "bridge": "node tools/cog/bridge.mjs status",
+    "hooks:install": "node tools/cog/install-hooks.mjs",
+    "cogos:reconcile": "node cogos/reconcile.mjs detect",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

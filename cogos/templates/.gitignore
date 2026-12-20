@@ -1,0 +1,6 @@
+.harness/
+graphify-out/
+.DS_Store
+node_modules/
+*.log
+*.cogos-incoming

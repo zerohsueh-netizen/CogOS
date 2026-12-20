@@ -1,0 +1,54 @@
+{
+  "$comment": "CogOS open core package manifest (no personal vault files).",
+  "core": [
+    "tools/cog/**",
+    "tools/githooks/**",
+    "cogos/*.md",
+    "cogos/*.mjs",
+    "cogos/placeholders.json",
+    "cogos/lib/**",
+    "cogos/shapes/**",
+    ".agents/rules/canary.md",
+    ".agents/rules/cognitive-core.md",
+    ".agents/rules/concept-craft.md",
+    ".agents/rules/source-distill.md",
+    ".agents/agents/graph-librarian.md",
+    ".agents/agents/socratic-challenger.md",
+    ".agents/skills/book-companion/**",
+    ".agents/skills/cog-retro/**",
+    ".agents/skills/cognitive-garden/**",
+    ".agents/skills/domain-map/**",
+    ".agents/skills/ingest-source/**",
+    ".agents/skills/inquiry-dialogue/**",
+    ".agents/skills/spaced-drill/**",
+    ".agents/skills/synthesize-model/**",
+    "tests/**"
+  ],
+  "packs": [
+    ".agents/rules/medical-safety.md",
+    ".agents/skills/repo-radar/**"
+  ],
+  "template": [
+    "cogos/templates/**"
+  ],
+  "shared": [
+    "AGENTS.md",
+    ".agents/cog.config.json",
+    ".agents/cogos-manifest.json",
+    "package.json",
+    ".gitignore"
+  ],
+  "vault": [],
+  "installExclude": [
+    "cogos/init.mjs",
+    "cogos/pack.mjs",
+    "cogos/render.mjs",
+    "cogos/placeholders.json",
+    "cogos/REPO-README.md",
+    "cogos/upgrade.mjs",
+    "cogos/lib/merge.mjs"
+  ],
+  "leakExempt": [
+    "cogos/placeholders.json"
+  ]
+}

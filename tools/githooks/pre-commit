@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fast local pre-commit gate for CogOS.
+root="$(git rev-parse --show-toplevel)"
+node "$root/tools/cog/doctor.mjs" --quiet || exit 1
+node "$root/tools/cog/guards/secret-scan.mjs" --staged --quiet || exit 1

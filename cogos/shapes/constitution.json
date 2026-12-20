@@ -1,0 +1,14 @@
+{
+  "doc": "constitution",
+  "version": "0.2.0",
+  "path": "meta/constitution/constitution.md",
+  "gate": "owner",
+  "frontMatter": ["id", "layer", "status", "owner", "read_when"],
+  "headings": [
+    { "level": 2, "text": "使命", "aliases": ["Mission"] },
+    { "level": 2, "text": "价值仲裁顺序", "aliases": ["Arbitration", "Value Arbitration"] },
+    { "level": 2, "text": "核心原则", "aliases": ["Principles", "十大核心原则"] },
+    { "level": 2, "text": "红线", "aliases": ["Redlines", "跨原则硬红线"] },
+    { "level": 2, "text": "修订规则", "aliases": ["Revision Rules"] }
+  ]
+}

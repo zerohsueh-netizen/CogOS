@@ -1,0 +1,13 @@
+{
+  "doc": "domain-map",
+  "version": "0.2.0",
+  "path": "knowledge/domains/*/map.md",
+  "gate": "owner",
+  "wildcard": true,
+  "frontMatter": ["id", "domain", "title", "status", "epistemic_style", "read_when"],
+  "headings": [
+    { "level": 2, "text": "领域定位", "aliases": ["Positioning"] },
+    { "level": 2, "text": "认识论标准", "aliases": ["Epistemic Standard"] },
+    { "level": 2, "text": "认知拼图骨架", "aliases": ["Puzzle Skeleton"] }
+  ]
+}

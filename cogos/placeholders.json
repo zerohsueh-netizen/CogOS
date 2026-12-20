@@ -1,0 +1,19 @@
+{
+  "$comment": "Placeholder schema and example values for initializing a new CogOS vault.",
+  "fields": {
+    "VAULT_NAME": "Display name of the personal knowledge vault",
+    "OWNER_NAME": "Name or handle of the vault owner",
+    "LANGUAGE": "Primary human-facing language (e.g. zh-CN or en)",
+    "DOMAINS_JSON": "JSON array of initial registered domain slugs",
+    "DOMAIN_LABELS_JSON": "JSON object mapping domain slugs to display titles",
+    "CREATED_DATE": "ISO date string (YYYY-MM-DD)"
+  },
+  "example": {
+    "VAULT_NAME": "MyCogVault",
+    "OWNER_NAME": "learner",
+    "LANGUAGE": "zh-CN",
+    "DOMAINS_JSON": "[\"tech-systems\", \"philosophy\", \"cognition-psych\"]",
+    "DOMAIN_LABELS_JSON": "{\"tech-systems\": \"科技与系统\", \"philosophy\": \"哲学与认识论\", \"cognition-psych\": \"认知与心理\"}",
+    "CREATED_DATE": "2026-01-01"
+  }
+}
