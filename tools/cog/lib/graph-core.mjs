@@ -8,6 +8,8 @@ const EVIDENCE_TIERS = new Set(['strong', 'moderate', 'heuristic', 'value-tradit
 const CONCEPT_STATUSES = new Set(['seed', 'active', 'evergreen', 'superseded']);
 const PATH_TARGET_TYPES = new Set(['book', 'topic', 'project']);
 const PATH_STATUSES = new Set(['active', 'paused', 'completed']);
+const DECISION_STATUSES = new Set(['open', 'decided', 'reviewed', 'archived']);
+const WORK_STATUSES = new Set(['active', 'archived']);
 const ROI_VERDICTS = new Set(['adopt-candidate', 'experiment', 'watch', 'reject']);
 const ENTROPY_COSTS = new Set(['low', 'medium', 'high']);
 
@@ -41,6 +43,8 @@ function classifyDoc(relPath, proposalsDirRel = 'radar') {
   if (relPath.startsWith('knowledge/sources/SRC-')) return 'source';
   if (relPath.startsWith('knowledge/syntheses/SYN-')) return 'synthesis';
   if (relPath.startsWith('knowledge/paths/PATH-')) return 'path';
+  if (relPath.startsWith('knowledge/decisions/DEC-')) return 'decision';
+  if (relPath.startsWith('knowledge/work/WORK-')) return 'work-note';
   if ((relPath.startsWith(`${cleanProp}/PROP-`) || relPath.startsWith('radar/')) && path.posix.basename(relPath).startsWith('PROP-')) {
     return 'proposal';
   }
@@ -112,7 +116,7 @@ function detectCycles(nodesById, edges) {
 function validateMedicalSafety(doc, cfg, errors) {
   const medCfg = cfg.packs?.medicalSafety;
   if (!medCfg?.enabled) return;
-  if (!['concept', 'source', 'synthesis', 'path'].includes(doc.kind)) return;
+  if (!['concept', 'source', 'synthesis', 'path', 'decision'].includes(doc.kind)) return;
   const medDomains = new Set(asArray(medCfg.domains));
   const docDomains = asArray(doc.data.domains);
   if (!docDomains.some((d) => medDomains.has(d))) return;
@@ -264,6 +268,46 @@ function validateDoc(doc, cfg, validDomains, errors) {
     return;
   }
 
+  if (kind === 'decision') {
+    req(['id', 'title', 'domains', 'status', 'decision_date', 'review_date', 'updated']);
+    const doms = asArray(data.domains);
+    if (!doms.length) errors.push(`${file}: decision must declare at least 1 domain`);
+    for (const d of doms) {
+      if (validDomains.size && !validDomains.has(d)) errors.push(`${file}: unregistered domain "${d}"`);
+    }
+    const status = String(data.status || '');
+    if (status && !DECISION_STATUSES.has(status)) {
+      errors.push(`${file}: invalid decision status "${status}" (expected open|decided|reviewed|archived)`);
+    }
+    if (['open', 'decided', 'reviewed'].includes(status)) {
+      const cleaned = stripCodeBlocks(body);
+      if (!/(?:利益相关方|激励结构|Stakeholders)/i.test(cleaned)) {
+        errors.push(`${file}: decision journal missing stakeholder/incentive analysis ("利益相关方"/"激励结构")`);
+      }
+      if (!/(?:事前验尸|Pre-mortem)/i.test(cleaned)) {
+        errors.push(`${file}: decision journal missing pre-mortem section ("事前验尸"/"Pre-mortem")`);
+      }
+      if (!/(?:盲审|反方检验|Blind Audit)/i.test(cleaned)) {
+        errors.push(`${file}: decision journal missing blind audit section ("盲审"/"反方检验")`);
+      }
+    }
+    validateMedicalSafety(doc, cfg, errors);
+    return;
+  }
+
+  if (kind === 'work-note') {
+    req(['id', 'title', 'domains', 'status', 'updated']);
+    const doms = asArray(data.domains);
+    if (!doms.length) errors.push(`${file}: work-note must declare at least 1 domain`);
+    for (const d of doms) {
+      if (validDomains.size && !validDomains.has(d)) errors.push(`${file}: unregistered domain "${d}"`);
+    }
+    if (data.status && !WORK_STATUSES.has(String(data.status))) {
+      errors.push(`${file}: invalid work-note status "${data.status}" (expected active|archived)`);
+    }
+    return;
+  }
+
   if (kind === 'proposal') {
     req(['id', 'title', 'roi_verdict', 'entropy_cost', 'evidence_tier', 'status', 'created_at']);
     if (data.roi_verdict && !ROI_VERDICTS.has(String(data.roi_verdict))) {
@@ -356,7 +400,7 @@ export function scanKnowledgeRepo(rootDir, cfg) {
 
   const domainCoverage = {};
   for (const d of cfg.domains ?? []) {
-    domainCoverage[d] = { concepts: 0, models: 0, sources: 0, syntheses: 0, paths: 0, mapPath: null };
+    domainCoverage[d] = { concepts: 0, models: 0, sources: 0, syntheses: 0, paths: 0, decisions: 0, workNotes: 0, mapPath: null };
   }
   for (const doc of docs) {
     if (doc.kind === 'domain-map' && doc.data.domain && domainCoverage[doc.data.domain]) {
@@ -369,6 +413,8 @@ export function scanKnowledgeRepo(rootDir, cfg) {
       else if (doc.kind === 'source') domainCoverage[d].sources += 1;
       else if (doc.kind === 'synthesis') domainCoverage[d].syntheses += 1;
       else if (doc.kind === 'path') domainCoverage[d].paths += 1;
+      else if (doc.kind === 'decision') domainCoverage[d].decisions += 1;
+      else if (doc.kind === 'work-note') domainCoverage[d].workNotes += 1;
     }
   }
 

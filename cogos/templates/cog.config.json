@@ -9,6 +9,7 @@
   },
   "domains": {{DOMAINS_JSON}},
   "domainLabels": {{DOMAIN_LABELS_JSON}},
+  "contextRepos": [],
   "packs": {
     "medicalSafety": { "enabled": false, "domains": ["medicine-health"] },
     "repoRadar": { "enabled": false, "repoName": "", "repoPath": "", "proposalsDir": "radar" }

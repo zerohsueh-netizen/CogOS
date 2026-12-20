@@ -1,5 +1,5 @@
 {
-  "cogosVersion": "0.3.0",
+  "cogosVersion": "0.4.0",
   "budgets": {
     "agentsMdMaxLines": 85,
     "agentsMdMaxBytes": 3584,
@@ -26,6 +26,7 @@
   "domains": [],
   "domainLabels": {},
   "externalIdPatterns": [],
+  "contextRepos": [],
   "packs": {
     "medicalSafety": {
       "enabled": false,

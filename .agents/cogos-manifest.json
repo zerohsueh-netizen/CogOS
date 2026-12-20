@@ -26,7 +26,8 @@
   ],
   "packs": [
     ".agents/rules/medical-safety.md",
-    ".agents/skills/repo-radar/**"
+    ".agents/skills/repo-radar/**",
+    ".agents/skills/work-decision/**"
   ],
   "template": [
     "cogos/templates/**"

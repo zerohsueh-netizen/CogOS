@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { ROOT } from '../tools/cog/lib/common.mjs';
+import { detectBlockedPage } from '../tools/cog/lib/tooling.mjs';
 
 function runProtect(host, payload) {
   return spawnSync(process.execPath, ['tools/cog/guards/protect-files.mjs', '--host', host], {
@@ -43,4 +44,23 @@ test('bridge status operates strictly read-only against configured repoRadar tar
   assert.equal(typeof parsed.enabled, 'boolean');
   assert.equal(typeof parsed.connected, 'boolean');
   assert.ok(Array.isArray(parsed.localProposals));
+});
+
+test('bridge repos lists configured context repos strictly read-only', () => {
+  const out = execFileSync(process.execPath, ['tools/cog/bridge.mjs', 'repos'], { cwd: ROOT, encoding: 'utf8' });
+  const repos = JSON.parse(out);
+  assert.ok(Array.isArray(repos));
+  for (const r of repos) {
+    assert.equal(r.mode, 'read-only');
+    assert.equal(typeof r.connected, 'boolean');
+    assert.equal(typeof r.confidential, 'boolean');
+  }
+});
+
+test('detectBlockedPage catches gated search redirects, login walls, and captcha markers', () => {
+  assert.equal(detectBlockedPage('https://www.google.com/search?q=test&udm=50', '').blocked, true);
+  assert.equal(detectBlockedPage('https://accounts.google.com/signin', '').blocked, true);
+  assert.equal(detectBlockedPage('https://example.com/sorry/index', '').blocked, true);
+  assert.equal(detectBlockedPage('https://example.com/share/abc', 'Please verify you are human to continue').blocked, true);
+  assert.equal(detectBlockedPage('https://example.com/share/abc', 'Normal shared conversation text about strategy and incentives.').blocked, false);
 });

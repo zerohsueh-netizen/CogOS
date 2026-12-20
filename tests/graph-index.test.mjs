@@ -227,3 +227,62 @@ ingested_at: 2026-12-20
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('DEC-* decision journal requires stakeholders, pre-mortem, and blind audit; WORK-* validates cleanly', () => {
+  const badDec = `---
+id: DEC-bad
+title: "Bad Decision"
+domains: [philosophy]
+status: open
+decision_date: 2026-12-20
+review_date: 2027-01-20
+updated: 2026-12-20
+---
+# Bad Decision
+Only summary.
+`;
+  const okDec = `---
+id: DEC-ok
+title: "OK Decision"
+domains: [philosophy]
+status: open
+decision_date: 2026-12-20
+review_date: 2027-01-20
+updated: 2026-12-20
+---
+# OK Decision
+## 利益相关方与激励结构
+各方约束。
+## 备选动作与事前验尸
+假设失败。
+## 反迎合盲审与反方检验
+反方观点。
+`;
+  const okWork = `---
+id: WORK-timeline
+title: "Work Timeline"
+domains: [philosophy]
+status: active
+updated: 2026-12-20
+---
+# Work Timeline
+Links [[DEC-ok]].
+`;
+  const dir = makeTempRepo({
+    'knowledge/decisions/DEC-bad.md': badDec,
+    'knowledge/decisions/DEC-ok.md': okDec,
+    'knowledge/work/WORK-timeline.md': okWork
+  });
+  try {
+    const g = scanKnowledgeRepo(dir, TEST_CFG());
+    assert.ok(g.errors.some((e) => e.includes('DEC-bad') && e.includes('利益相关方')));
+    assert.ok(g.errors.some((e) => e.includes('DEC-bad') && e.includes('事前验尸')));
+    assert.ok(g.errors.some((e) => e.includes('DEC-bad') && e.includes('盲审')));
+    assert.ok(!g.errors.some((e) => e.includes('DEC-ok')));
+    assert.ok(!g.errors.some((e) => e.includes('WORK-timeline')));
+    assert.equal(g.domainCoverage.philosophy.decisions, 2);
+    assert.equal(g.domainCoverage.philosophy.workNotes, 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

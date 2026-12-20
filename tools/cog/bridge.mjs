@@ -12,6 +12,75 @@ const radar = cfg.packs?.repoRadar ?? { enabled: false, repoName: '', repoPath: 
 const proposalsDirRel = String(radar.proposalsDir || 'radar').replace(/^\/+|\/+$/g, '');
 const externalRoot = radar.repoPath ? path.resolve(ROOT, radar.repoPath) : '';
 
+function configuredContextRepos() {
+  const list = Array.isArray(cfg.contextRepos) ? cfg.contextRepos : [];
+  if (list.length) {
+    return list.filter((r) => r && r.path).map((r) => ({
+      id: String(r.id || r.name || 'repo').toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
+      name: String(r.name || r.id || 'external'),
+      path: path.resolve(ROOT, String(r.path)),
+      role: String(r.role || 'reference'),
+      confidential: Boolean(r.confidential),
+      readOnly: true
+    }));
+  }
+  if (radar.enabled && externalRoot) {
+    return [{
+      id: String(radar.repoName || 'radar').toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
+      name: String(radar.repoName || 'external'),
+      path: externalRoot,
+      role: 'radar-reference',
+      confidential: false,
+      readOnly: true
+    }];
+  }
+  return [];
+}
+
+function listTopDirs(dirAbs) {
+  if (!dirAbs || !fs.existsSync(dirAbs)) return [];
+  try {
+    return fs.readdirSync(dirAbs, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+      .map((e) => e.name)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+function findChangelog(repoRoot) {
+  const direct = [path.join(repoRoot, 'CHANGELOG.md'), path.join(repoRoot, 'docs', 'CHANGELOG.md')];
+  for (const cand of direct) {
+    if (fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
+  }
+  for (const sub of listTopDirs(repoRoot)) {
+    const cand = path.join(repoRoot, sub, 'CHANGELOG.md');
+    if (fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
+  }
+  return null;
+}
+
+function parseChangelogReleases(raw, limit = 12) {
+  const lines = String(raw || '').split(/\r?\n/);
+  const releases = [];
+  let current = null;
+  for (const line of lines) {
+    const h = /^##\s+(.+)$/.exec(line);
+    if (h) {
+      if (current) releases.push(current);
+      current = { heading: h[1].trim(), bullets: [] };
+      continue;
+    }
+    if (current) {
+      const b = /^\s*[-*]\s+(.+)$/.exec(line);
+      if (b) current.bullets.push(b[1].trim());
+    }
+  }
+  if (current) releases.push(current);
+  return releases.slice(0, Math.max(1, Number(limit) || 12));
+}
+
 function flag(name, fallback = undefined) {
   for (let i = 1; i < args.length; i++) {
     if (args[i] === `--${name}` && i + 1 < args.length) return args[i + 1];
@@ -41,6 +110,7 @@ if (cmd === 'status') {
     proposalsDir: proposalsDirRel,
     connected,
     mode: 'read-only',
+    contextReposCount: configuredContextRepos().length,
     version: null,
     skillsCount: 0,
     rulesCount: 0,
@@ -141,5 +211,63 @@ sources: []
   process.exit(0);
 }
 
-console.error(`Unknown bridge subcommand "${cmd}". Expected: status | scan-lessons | new-proposal`);
+if (cmd === 'repos') {
+  const repos = configuredContextRepos().map((r) => {
+    const connected = fs.existsSync(r.path);
+    return {
+      id: r.id,
+      name: r.name,
+      path: r.path,
+      role: r.role,
+      confidential: r.confidential,
+      mode: 'read-only',
+      connected,
+      hasGit: connected && fs.existsSync(path.join(r.path, '.git')),
+      topDirs: connected ? listTopDirs(r.path) : []
+    };
+  });
+  console.log(JSON.stringify(repos, null, 2));
+  process.exit(0);
+}
+
+if (cmd === 'scan-changelog') {
+  const wanted = flag('repo', '');
+  const limit = Number(flag('limit', '12')) || 12;
+  const asJson = args.includes('--json');
+  const repos = configuredContextRepos();
+  const target = wanted
+    ? repos.find((r) => r.id === wanted || r.name.toLowerCase() === wanted.toLowerCase())
+    : repos[0];
+  if (!target) {
+    console.error(`Repository "${wanted || '(default)'}" not found in contextRepos or packs.repoRadar.`);
+    process.exit(1);
+  }
+  if (!fs.existsSync(target.path)) {
+    console.error(`Repository path not accessible: ${target.path}`);
+    process.exit(1);
+  }
+  const changelogPath = findChangelog(target.path);
+  if (!changelogPath) {
+    const empty = { repo: target.id, name: target.name, mode: 'read-only', changelogPath: null, releases: [] };
+    if (asJson) console.log(JSON.stringify(empty, null, 2));
+    else console.log(`No CHANGELOG.md found under ${target.path}`);
+    process.exit(0);
+  }
+  const raw = fs.readFileSync(changelogPath, 'utf8');
+  const releases = parseChangelogReleases(raw, limit);
+  const relChangelog = path.relative(target.path, changelogPath).split(path.sep).join('/');
+  if (asJson) {
+    console.log(JSON.stringify({ repo: target.id, name: target.name, mode: 'read-only', changelogPath: relChangelog, releaseCount: releases.length, releases }, null, 2));
+  } else {
+    console.log(`Read-only changelog scan: ${target.name} (${relChangelog}, top ${releases.length} release(s))`);
+    for (const rel of releases) {
+      console.log(`\n## ${rel.heading}`);
+      for (const b of rel.bullets.slice(0, 8)) console.log(`- ${b}`);
+      if (rel.bullets.length > 8) console.log(`- ... (${rel.bullets.length - 8} more)`);
+    }
+  }
+  process.exit(0);
+}
+
+console.error(`Unknown bridge subcommand "${cmd}". Expected: status | repos | scan-lessons | scan-changelog | new-proposal`);
 process.exit(1);

@@ -125,6 +125,118 @@ export function runMarkitdown(fileOrUrl, { timeoutMs = 60000 } = {}) {
   return { ok: true, markdown: String(res.stdout || '').trim(), error: null };
 }
 
+/** Pure guard detecting login walls, gated search redirects, and anti-bot challenges. */
+export function detectBlockedPage(url = '', text = '') {
+  const u = String(url || '');
+  const t = String(text || '');
+  if (/\/sorry\/|accounts\.google\.com|google\.com\/search\?/i.test(u)) {
+    return { blocked: true, reason: `gated redirect URL: ${u}` };
+  }
+  const gateRe = /unusual traffic|verify you are human|g-recaptcha|captcha|sign in to continue/i;
+  if (gateRe.test(t) && (t.trim().length < 4000 || /unusual traffic|verify you are human|g-recaptcha/i.test(t))) {
+    const m = gateRe.exec(t);
+    return { blocked: true, reason: `gate marker detected: ${m ? m[0] : 'anti-bot'}` };
+  }
+  return { blocked: false, reason: null };
+}
+
+export function runAgentBrowserCapture(url, { waitMs = 3500, timeoutMs = 45000 } = {}) {
+  const bin = resolveBinary(['agent-browser']);
+  if (!bin) {
+    return { ok: false, blocked: false, title: '', finalUrl: url, text: '', error: `agent-browser not installed (${INSTALL_HINTS.agentBrowser})` };
+  }
+  const preCheck = detectBlockedPage(url, '');
+  if (preCheck.blocked) {
+    return {
+      ok: false,
+      blocked: true,
+      title: '',
+      finalUrl: url,
+      text: '',
+      error: `Blocked before launch (${preCheck.reason}); do not bypass. Paste/export text into inbox/ manually.`
+    };
+  }
+  // Fast redirect probe for short share links (e.g. share.google -> google.com/search?) before launching browser.
+  if (/^https?:\/\/share\.google\//i.test(String(url || ''))) {
+    const probe = spawnSync('curl', ['-s', '-D', '-', '-o', '/dev/null', '-L', '--max-redirs', '4', '--max-time', '8', String(url)], {
+      encoding: 'utf8',
+      timeout: 12000,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const locs = String(probe.stdout || '')
+      .split(/\r?\n/)
+      .filter((l) => /^location:/i.test(l))
+      .map((l) => l.replace(/^location:\s*/i, '').trim());
+    for (const loc of locs) {
+      const check = detectBlockedPage(loc, '');
+      if (check.blocked) {
+        return {
+          ok: false,
+          blocked: true,
+          title: '',
+          finalUrl: loc,
+          text: '',
+          error: 'Google Search share link redirects to gated search page; do not bypass. Paste/export text into inbox/ manually.'
+        };
+      }
+    }
+  }
+  const runAb = (abArgs, tMs = timeoutMs) =>
+    spawnSync(bin.path, abArgs, {
+      encoding: 'utf8',
+      timeout: tMs,
+      maxBuffer: 20 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  try {
+    const openRes = runAb(['open', String(url)]);
+    if (openRes.error || openRes.status !== 0) {
+      return {
+        ok: false,
+        blocked: false,
+        title: '',
+        finalUrl: url,
+        text: '',
+        error: String(openRes.error?.message || openRes.stderr || openRes.stdout || `exit ${openRes.status}`).trim()
+      };
+    }
+    runAb(['wait', String(waitMs)], Math.min(timeoutMs, waitMs + 15000));
+    const titleRes = runAb(['get', 'title'], 15000);
+    const urlRes = runAb(['get', 'url'], 15000);
+    const bodyRes = runAb(['get', 'text', 'body'], timeoutMs);
+    if (bodyRes.error || bodyRes.status !== 0) {
+      return {
+        ok: false,
+        blocked: false,
+        title: '',
+        finalUrl: url,
+        text: '',
+        error: String(bodyRes.error?.message || bodyRes.stderr || bodyRes.stdout || `exit ${bodyRes.status}`).trim()
+      };
+    }
+    const title = String(titleRes.stdout || '').trim() || 'Shared Chat';
+    const finalUrl = String(urlRes.stdout || '').trim() || String(url);
+    const text = String(bodyRes.stdout || '').trim();
+    const postCheck = detectBlockedPage(finalUrl, text);
+    if (postCheck.blocked) {
+      return {
+        ok: false,
+        blocked: true,
+        title,
+        finalUrl,
+        text: '',
+        error: `Blocked page detected (${postCheck.reason}); do not bypass. Paste/export text into inbox/ manually.`
+      };
+    }
+    if (!text) {
+      return { ok: false, blocked: false, title, finalUrl, text: '', error: 'agent-browser returned empty body text' };
+    }
+    return { ok: true, blocked: false, title, finalUrl, text, error: null };
+  } finally {
+    try { runAb(['close'], 10000); } catch { /* ignore cleanup error */ }
+  }
+}
+
 export function runYtDlpTranscript(url, { langs = 'zh-Hans,zh-Hant,zh,en', timeoutMs = 120000 } = {}) {
   const bin = resolveBinary(['yt-dlp']);
   if (!bin) return { ok: false, error: `yt-dlp not installed (${INSTALL_HINTS.ytDlp})` };
