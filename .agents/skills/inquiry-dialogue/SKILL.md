@@ -34,6 +34,11 @@ Purpose: Turn questions or rough intuitions into rigorous mental-model upgrades 
 6. **Verify (Only If Files Edited)**:
    - Run `node tools/cog/index.mjs` and `node tools/cog/doctor.mjs --quiet`.
 
+## Guided Path Study Mode
+- Triggers: `"今日学习"`, `"继续学"`, `"学 [路线/概念]"`.
+- Silently inspect `state/mastery.json` and active `knowledge/paths/PATH-*.md` to pick **1 next concept** (never dump a raw batch of file links).
+- Deliver structured `L0 -> L1` teaching directly in chat (inline diagram/table + bounded analogy with `` `类比失效边界` ``), offer 1 optional 30-second recall/transfer check, and end with a compact `1 / 2 / 3` next-step reply menu (zero CLI commands shown to owner).
+
 ## Stop Conditions
 - Never promote `M2+` mastery during dialogue alone; only `spaced-drill` via `fsrs.mjs review` promotes mastery.
 - Never silently edit `meta/profile/learner-profile.md` or offer medical dosing advice.

@@ -57,6 +57,14 @@ test('bridge repos lists configured context repos strictly read-only', () => {
   }
 });
 
+test('bridge queue returns read-only actionable proposal view with clue-not-blueprint prompt', () => {
+  const out = execFileSync(process.execPath, ['tools/cog/bridge.mjs', 'queue', '--json'], { cwd: ROOT, encoding: 'utf8' });
+  const parsed = JSON.parse(out);
+  assert.equal(parsed.mode, 'read-only');
+  assert.ok(Array.isArray(parsed.items));
+  assert.ok(typeof parsed.handoffPrompt === 'string' && parsed.handoffPrompt.includes('线索'));
+});
+
 test('detectBlockedPage catches gated search redirects, login walls, and captcha markers', () => {
   assert.equal(detectBlockedPage('https://www.google.com/search?q=test&udm=50', '').blocked, true);
   assert.equal(detectBlockedPage('https://accounts.google.com/signin', '').blocked, true);

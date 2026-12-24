@@ -73,5 +73,5 @@ try {
   }
 } catch { /* best-effort garden check */ }
 
-out.push('Start from AGENTS.md and INDEX.md. Diagnose level before lecturing. Respect anti-IOED & medical redlines.');
+out.push('Start from AGENTS.md and INDEX.md. Diagnose level before lecturing. Deliver chat-first guided steps (never ask owner to run CLI). Respect anti-IOED & medical redlines.');
 emitSessionStart(host, out.join('\n'));

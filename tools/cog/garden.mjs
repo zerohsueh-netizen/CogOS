@@ -49,8 +49,8 @@ export function auditGarden(rootDir = ROOT, cfg = loadConfig(rootDir)) {
     }
   }
 
-  // 4. Stale draft proposals in configured proposalsDir
-  for (const d of graph.docs.filter((x) => x.kind === 'proposal' && x.data.status === 'draft')) {
+  // 4. Stale open proposals in configured proposalsDir
+  for (const d of graph.docs.filter((x) => x.kind === 'proposal' && ['draft', 'ready-for-handoff'].includes(String(x.data.status || '')))) {
     const created = Date.parse(String(d.data.created_at || ''));
     if (!Number.isNaN(created) && nowMs - created > staleMs) {
       findings.push({ kind: 'stale-proposal', target: d.path, detail: 'draft proposal waiting for owner verdict' });

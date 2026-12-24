@@ -1,18 +1,23 @@
 ---
 name: cog-retro
-description: Convert a real learning friction, misleading analogy, or harness failure into root-cause lessons, ADRs, schema checks, or tests. Don't use for routine note edits.
+description: Convert learning friction, harness failures, or vetted frontier paradigm clues into root-cause lessons, ADRs, schema checks, or tests. Don't use for routine note edits.
 ---
 
 # Cog Retro (Failure -> Infrastructure Evolution)
 
-Purpose: Ensure CogOS genuinely self-evolves from observed failures instead of accumulating ignored prose reminders.
+Purpose: Ensure CogOS genuinely self-evolves from observed failures or vetted frontier paradigm clues instead of accumulating ignored prose reminders or hype.
 
 ## Read-First
 - Read `meta/evolution/lessons.md`.
 
 ## Procedure
-1. **Trace Root Cause Upstream**:
-   - Distinguish symptom (e.g., "explanation felt bloated" or "analogy misled me") from governing layer (`constitution` -> `profile` -> `schema/validator` -> `rule/skill` -> `content`).
+1. **Trace Root Cause / Vet Paradigm Clue Upstream**:
+   - **Reactive trigger**: observed learning friction, misleading analogy, or harness failure — distinguish symptom (e.g., "explanation felt bloated") from governing layer (`constitution` -> `profile` -> `schema/validator` -> `rule/skill` -> `content`).
+   - **Proactive trigger (from `ingest-source` 3-way triage)**: a frontier paradigm clue that might meaningfully improve CogOS. It MUST clear the **ROI-vs-Entropy Gate** before any edit:
+     - Closes a concrete CogOS gap or delivers measurable leverage (reject hype and redundant ideas).
+     - Passes **Clue, Not Dogma** (cross-checked against primary principles and stronger alternatives, not one article).
+     - Prefers mechanical/tool/schema/test improvements over adding prose rules; never bloats `AGENTS.md`.
+     - Drafts a proposed `ADR-NNNN-<slug>.md` (`status: proposed`) or concrete proposal for owner approval before editing core rules or architecture.
 2. **Log the Lesson**:
    - Append a structured row to `meta/evolution/lessons.md` (`日期 | 症状 | 根因 | 修复 | 落在哪 | 验证方式`).
 3. **Encode Mechanically When Possible**:

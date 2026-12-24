@@ -1,5 +1,5 @@
 {
-  "cogosVersion": "0.4.0",
+  "cogosVersion": "0.4.1",
   "budgets": {
     "agentsMdMaxLines": 85,
     "agentsMdMaxBytes": 3584,

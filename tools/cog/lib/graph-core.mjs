@@ -12,6 +12,7 @@ const DECISION_STATUSES = new Set(['open', 'decided', 'reviewed', 'archived']);
 const WORK_STATUSES = new Set(['active', 'archived']);
 const ROI_VERDICTS = new Set(['adopt-candidate', 'experiment', 'watch', 'reject']);
 const ENTROPY_COSTS = new Set(['low', 'medium', 'high']);
+const PROPOSAL_STATUSES = new Set(['draft', 'ready-for-handoff', 'adopted', 'rejected-after-spike', 'deferred']);
 
 const MEDICAL_DOSING_RE = /建议服用\s*\d|推荐剂量|每日服用\s*\d|确诊为(?!.*(?:医生|临床|需由))/;
 
@@ -318,6 +319,9 @@ function validateDoc(doc, cfg, validDomains, errors) {
     }
     if (data.evidence_tier && !EVIDENCE_TIERS.has(String(data.evidence_tier))) {
       errors.push(`${file}: invalid evidence_tier "${data.evidence_tier}"`);
+    }
+    if (data.status && !PROPOSAL_STATUSES.has(String(data.status))) {
+      errors.push(`${file}: invalid proposal status "${data.status}" (expected draft|ready-for-handoff|adopted|rejected-after-spike|deferred)`);
     }
   }
 }

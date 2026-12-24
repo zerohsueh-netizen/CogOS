@@ -286,3 +286,34 @@ Links [[DEC-ok]].
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('PROP-* proposal validates allowed lifecycle statuses and rejects invalid status', () => {
+  const mkProp = (id, status) => `---
+id: ${id}
+title: "Proposal ${id}"
+roi_verdict: experiment
+entropy_cost: low
+evidence_tier: moderate
+status: ${status}
+created_at: 2026-12-24
+---
+# ${id}
+`;
+  const dir = makeTempRepo({
+    'radar/PROP-0001-draft.md': mkProp('PROP-0001', 'draft'),
+    'radar/PROP-0002-ready.md': mkProp('PROP-0002', 'ready-for-handoff'),
+    'radar/PROP-0003-adopted.md': mkProp('PROP-0003', 'adopted'),
+    'radar/PROP-0004-rejected.md': mkProp('PROP-0004', 'rejected-after-spike'),
+    'radar/PROP-0005-deferred.md': mkProp('PROP-0005', 'deferred'),
+    'radar/PROP-0006-bad.md': mkProp('PROP-0006', 'merged')
+  });
+  try {
+    const g = scanKnowledgeRepo(dir, TEST_CFG());
+    for (let i = 1; i <= 5; i++) {
+      assert.ok(!g.errors.some((e) => e.includes(`PROP-000${i}`)));
+    }
+    assert.ok(g.errors.some((e) => e.includes('PROP-0006') && e.includes('invalid proposal status')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
